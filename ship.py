@@ -14,7 +14,7 @@ class Ship:
 
 
         #每艘新飞船都被放在屏幕底部的中央
-        self.rect.minbottom = self.screen_rect.minbottom
+        self.rect.midbottom = self.screen_rect.midbottom
     
     def blitme(self):
         """在指定位置绘制飞船"""
