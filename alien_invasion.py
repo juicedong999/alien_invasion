@@ -16,7 +16,7 @@ class AlienInvasion:
         while True:
             # 倾听键盘和鼠标事件
             for event in pygame.event.get():
-                if event.type == pygame.Quit:
+                if event.type == pygame.QUIT:
                     sys.exit()
 
             # 让最近绘制的屏幕可见
