@@ -28,9 +28,10 @@ class AlienInvasion:
             self._check_events()
             self.ship.update()
             self.bullets.update()
+            self._update_bullets()
             self._update_screen()
             self.clock.tick(60)
-            
+
     def _check_events(self):
             # 响应按键和鼠标事件
             for event in pygame.event.get():
@@ -50,7 +51,7 @@ class AlienInvasion:
         elif event.key == pygame.K_q:
             sys.exit()
         elif event.key == pygame.K_SPACE:
-            self._fire_bulle()
+            self._fire_bullet()
 
     def _check_keyup_events(self, event):
         if event.key == pygame.K_RIGHT:
@@ -59,10 +60,20 @@ class AlienInvasion:
             self.ship.moving_left  = False      
 
     def _fire_bullet(self):
-        """创建一颗子弹,并将其加入编组bullets"""                   
-        new_bullet = Bullet(self)
-        self.bullets.add(new_bullet)
-        
+        """创建一颗子弹,并将其加入编组bullets"""      
+        if len(self.bullets) < self.settings.bullets_allowed:             
+            new_bullet = Bullet(self)
+            self.bullets.add(new_bullet)
+    
+    def _update_bullets(self):
+        """更新子弹的位置并删除已经消失的子弹"""
+        # 更新子弹的位置
+        self.bullets.update()
+
+        #删除已经消失的子弹
+        for bullet in self.bullets.copy():
+            if bullet.rect.bottom <= 0:
+                self.bullets.remove(bullet)
 
     def _update_screen(self):
             """更新屏幕上的图像，并切换到新屏幕"""
