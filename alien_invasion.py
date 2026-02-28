@@ -1,11 +1,12 @@
 import sys
-
+from time import sleep
 import pygame
 
 from settings import Settings
 from ship  import Ship
 from bullet import Bullet
 from alien import Alien
+from game_stats import GameStats
 
 class AlienInvasion:
     """管理游戏资源和行为的类"""
@@ -25,15 +26,21 @@ class AlienInvasion:
         self.aliens = pygame.sprite.Group()
 
         self._create_fleet()
+        #创建一个存储游戏统计统计信息的实例
+        self.stats = GameStats(self)
+
+        #游戏启动后处于活动状态
+        self.game_active = True
+
 
     def run_game(self):
         """开始游戏的主循环"""
         while True:
             self._check_events()
-            self.ship.update()
-            self.bullets.update()
-            self._update_bullets()
-            self._update_aliens()
+            if self.game_active:
+                self.ship.update()
+                self._update_bullets()
+                self._update_aliens()
             self._update_screen()
             self.clock.tick(60)
 
@@ -85,7 +92,7 @@ class AlienInvasion:
         #检查是否有子弹击中外星人
         #如果是，就删除相应的子弹和外星人
         collisions = pygame.sprite.groupcollide(
-                    self.bullets, self.aliens, False, True)
+                    self.bullets, self.aliens,  True, True)
         if not self.aliens:
             #删除现有的子弹并创建一个新的外星舰队
             self.bullets.empty()
@@ -95,6 +102,13 @@ class AlienInvasion:
         """检查是否有外星人位于屏幕边缘，更新外星舰队中所有外星人的位置"""
         self._check_fleet_edges()
         self.aliens.update()
+
+        #检测外星人和飞船之间的碰撞
+        if pygame.sprite.spritecollideany(self.ship, self.aliens):
+            self._ship_hit()
+        
+        #检查是否有外星人到达了屏幕的的下边缘
+        self._check_aliens_bottom()
         
     
     def _create_fleet(self):
@@ -121,6 +135,33 @@ class AlienInvasion:
             new_alien.rect.x = x_position
             new_alien.rect.y = y_position
             self.aliens.add(new_alien)
+    
+    def _ship_hit(self):
+        """响应飞船和外星人的碰撞"""
+        #将ship_left 减1
+        if self.stats.ships_left > 1 :
+            self.stats.ships_left -=1
+
+            #清空外星人列表和子弹列表
+            self.bullets.empty()
+            self.aliens.empty()
+
+            #创建一个新的外星舰队，并将飞船放在屏幕底部的中央
+            self._create_fleet()
+            self.ship.center_ship()
+            #暂停
+            sleep(0.5)
+        else:
+            self.game_active = False
+        
+
+    def _check_aliens_bottom(self):
+        """检查是否有外星人达到了屏幕的下边缘"""
+        for alien in self.aliens.sprites():
+            if alien.rect.bottom >= self.settings.screen_height:
+                #像飞船被撞到一样进行处理
+                self._ship_hit()
+                break
     
     def _check_fleet_edges(self):
         """在有外星人到达边缘时采取相应的措施"""

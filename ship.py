@@ -36,6 +36,15 @@ class Ship:
         #根据self.x更新rect对象
         self.rect.x = self.x
     
+    def center_ship(self):
+        """将飞船放在屏幕底部的中央"""
+                #每艘新飞船都被放在屏幕底部的中央
+        self.rect.midbottom = self.screen_rect.midbottom
+
+        #在飞船的属性x中存储一个浮点数
+        self.x = float(self.rect.x)
+    
+    
     def blitme(self):
         """在指定位置绘制飞船"""
         self.screen.blit(self.image, self.rect)
