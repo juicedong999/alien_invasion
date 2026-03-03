@@ -8,6 +8,8 @@ from bullet import Bullet
 from alien import Alien
 from game_stats import GameStats
 
+from button import Button
+
 class AlienInvasion:
     """管理游戏资源和行为的类"""
     def __init__(self):
@@ -30,14 +32,18 @@ class AlienInvasion:
         self.stats = GameStats(self)
 
         #游戏启动后处于活动状态
-        self.game_active = True
+        self.stats.game_active = False
+    
+        #创建Play 按钮
+        self.play_button = Button(self,'"play"')
+        
 
 
     def run_game(self):
         """开始游戏的主循环"""
         while True:
             self._check_events()
-            if self.game_active:
+            if self.stats.game_active:
                 self.ship.update()
                 self._update_bullets()
                 self._update_aliens()
@@ -53,6 +59,15 @@ class AlienInvasion:
                     self._check_keydown_events(event)
                 elif event.type == pygame.KEYUP:
                     self._check_keyup_events(event)
+                elif event.type == pygame.MOUSEBUTTONDOWN:
+                    mouse_pos = pygame.mouse.get_pos()
+                    self._check_play_button(mouse_pos)
+
+    def _check_play_button(self, mouse_pos):
+        """"在玩家单击play按钮时开始新游戏"""
+        button_clicked = self.play_button.rect.collidepoint(mouse_pos)
+        if button_clicked and not self.game_active:
+            self._start_game()
                
 
     def _check_keydown_events(self,event):
@@ -64,6 +79,9 @@ class AlienInvasion:
             sys.exit()
         elif event.key == pygame.K_SPACE:
             self._fire_bullet()
+        elif event.key == pygame.K_p:
+            if not self.game_active:
+                self._start_game()
 
     def _check_keyup_events(self, event):
         if event.key == pygame.K_RIGHT:
@@ -87,6 +105,23 @@ class AlienInvasion:
             if bullet.rect.bottom <= 0:
                 self.bullets.remove(bullet)
         self._check_bullet_alien_collisions()
+    
+    def _start_game(self):
+            #重置游戏的统计信息
+            self.stats.reset_stats()
+            self.stats.game_active = True
+            #清空子弹列表和外星人列表
+            self.bullets.empty()
+            self.aliens.empty()
+
+            #创建一个新的外星舰队，并将飞船放在屏幕底部的中央
+            self._create_fleet()
+            self.ship.center_ship()
+
+            #隐藏光标
+            pygame.mouse.set_visible(False)
+        
+        
 
     def _check_bullet_alien_collisions(self):
         #检查是否有子弹击中外星人
@@ -152,7 +187,8 @@ class AlienInvasion:
             #暂停
             sleep(0.5)
         else:
-            self.game_active = False
+            self.stats.game_active = False
+            pygame.mouse.set_visible(True)
         
 
     def _check_aliens_bottom(self):
@@ -183,6 +219,9 @@ class AlienInvasion:
                 bullet.draw_bullet()
             self.ship.blitme()
             self.aliens.draw(self.screen)
+            #如果游戏处于非活动状态，就绘制Play按钮
+            if not self.stats.game_active:
+                self.play_button.draw_button()
             
             # 让最近绘制的屏幕可见
             pygame.display.flip()
