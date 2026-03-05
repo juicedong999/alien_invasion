@@ -1,5 +1,7 @@
 import pygame
 from pygame.sprite import Sprite
+import random
+from alien_bullet import AlienBullet
 
 class Alien(Sprite):
     """表示单个外星人的类"""
@@ -25,6 +27,15 @@ class Alien(Sprite):
         """向右或向左移动外星人"""
         self.x += self.settings.alien_speed * self.settings.fleet_direction
         self.rect.x = self.x
+    
+    def shoot(self, ai_game):
+        """让外星人尝试射击"""
+        # 设置射击的机率
+        if len(ai_game.alien_bullets) < ai_game.settings.alien_bullets_allowed:
+            if random.random() < self.settings.alien_shoot_probability:
+                # 创建一颗新子弹并将其加入到 alien_bullets 编组中
+                new_bullet = AlienBullet(ai_game, self)
+                ai_game.alien_bullets.add(new_bullet)
 
     def check_edges(self):
         """如果外星人位于屏幕边缘,就返回True"""
