@@ -320,7 +320,6 @@ class AlienInvasion:
             # 让最近绘制的屏幕可见
             pygame.display.flip()
     
-
 if __name__ == '__main__':
     #创建实例并运行游戏
     ai = AlienInvasion()
