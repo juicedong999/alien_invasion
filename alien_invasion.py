@@ -57,11 +57,7 @@ class AlienInvasion:
     
         #创建Play 按钮
         self.play_button = Button(self,'"play"')
-        # 加载并播放背景音乐
-        pygame.mixer.music.load('sounds/bgm.mp3') # 假设你有一首 bgm.mp3
-        pygame.mixer.music.set_volume(0.3)        # 背景音乐声音稍微小一点
-        pygame.mixer.music.play(-1)               # 括号里的 -1 表示无限循环播放
-
+    
         
         
         
@@ -103,6 +99,11 @@ class AlienInvasion:
             #还原游戏设置
             self.settings.initialize_dynamic_settings()
             self._start_game()
+             # 加载并播放背景音乐
+            pygame.mixer.music.load('sounds/bgm.mp3') # 假设你有一首 bgm.mp3
+            pygame.mixer.music.set_volume(0.3)        # 背景音乐声音稍微小一点
+            pygame.mixer.music.play(-1)               # 括号里的 -1 表示无限循环播放
+
                
 
     def _check_keydown_events(self,event):
@@ -120,6 +121,10 @@ class AlienInvasion:
             if not self.stats.game_active:
                 self.settings.initialize_dynamic_settings()
                 self._start_game()
+                 # 加载并播放背景音乐
+                pygame.mixer.music.load('sounds/bgm.mp3') # 假设你有一首 bgm.mp3
+                pygame.mixer.music.set_volume(0.3)        # 背景音乐声音稍微小一点
+                pygame.mixer.music.play(-1)               # 括号里的 -1 表示无限循环播放
 
     def _check_keyup_events(self, event):
         if event.key == pygame.K_RIGHT:
