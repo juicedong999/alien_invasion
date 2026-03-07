@@ -51,18 +51,11 @@ class AlienInvasion:
         self.stats = GameStats(self)
         self.sb = Scoreboard(self)
         
-
         #游戏启动后处于活动状态
         self.stats.game_active = False
     
         #创建Play 按钮
         self.play_button = Button(self,'"play"')
-    
-        
-        
-        
-        
-
 
     def run_game(self):
         """开始游戏的主循环"""
@@ -103,8 +96,6 @@ class AlienInvasion:
             pygame.mixer.music.load('sounds/bgm.mp3') # 假设你有一首 bgm.mp3
             pygame.mixer.music.set_volume(0.3)        # 背景音乐声音稍微小一点
             pygame.mixer.music.play(-1)               # 括号里的 -1 表示无限循环播放
-
-               
 
     def _check_keydown_events(self,event):
         if event.key == pygame.K_RIGHT:
@@ -172,8 +163,6 @@ class AlienInvasion:
             #隐藏光标
             pygame.mouse.set_visible(False)
         
-        
-
     def _check_bullet_alien_collisions(self):
         #检查是否有子弹击中外星人
         #如果是，就删除相应的子弹和外星人
@@ -195,9 +184,7 @@ class AlienInvasion:
     def start_new_level(self):
             """提高等级"""
             self.stats.level += 1
-            self.sb.prep_level()
-        
-        
+            self.sb.prep_level() 
     
     def _update_aliens(self):
         """检查是否有外星人位于屏幕边缘，更新外星舰队中所有外星人的位置"""
@@ -292,9 +279,7 @@ class AlienInvasion:
             self.Gameover_sound.play()
         else:
             self.stats.game_active = False
-            pygame.mouse.set_visible(True)
-        
-        
+            pygame.mouse.set_visible(True)     
 
     def _check_aliens_bottom(self):
         """检查是否有外星人达到了屏幕的下边缘"""
